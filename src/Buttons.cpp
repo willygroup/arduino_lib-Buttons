@@ -1,100 +1,74 @@
 /*
- * Button.cpp - Simple anti-bounce for buttons
- * Buttons 20230228 by willygroup
+ * Buttons.cpp - Simple anti-bounce for buttons
+ * Created by willygroup, 2013-11-12
+ * Refactored 2026
  */
+
 #include "Buttons.h"
 
-/**
- * @brief Create a button by specifying the pin
- */
-Buttons::Buttons(int pin)
+Buttons::Buttons(uint8_t pin, unsigned long debounce, uint8_t mode)
 {
-	_init();
-	_setPin(pin);
+    _pin = pin;
+    _debounce = debounce;
+    _mode = mode;
+
+    // When using INPUT_PULLUP, the button connected to GND reads LOW when pressed
+    _pressedState = (_mode == INPUT_PULLUP) ? LOW : HIGH;
+
+    // Set initial idle state (opposite of pressed state)
+    _buttonState = !_pressedState;
+    _lastButtonState = !_pressedState;
+    _lastDebounceTime = 0;
 }
 
-/**
- * @brief Create a button by specifying the pin and the bounce time
- */
-Buttons::Buttons(int pin, int debounce)
+void Buttons::begin()
 {
-	_init();
-	_setPin(pin);
-	_setDebounce(debounce);
+    pinMode(_pin, _mode);
 }
 
-void Buttons::_init()
+void Buttons::setDebounce(unsigned long debounce)
 {
-	_previous = LOW;
-	_lastButtonState = LOW;
-	_lastDebounceTime = 0;
-	_setDebounce(BOUNCETIME);
+    _debounce = debounce;
 }
 
-void Buttons::_setDebounce(int debounce)
+bool Buttons::readValue()
 {
-	_debounce = debounce;
+    uint8_t reading = digitalRead(_pin);
+
+    // If the switch changed, due to noise or pressing, reset the debouncing timer
+    if (reading != _lastButtonState)
+    {
+        _lastDebounceTime = millis();
+    }
+
+    bool pressedEvent = false;
+
+    // Whatever the reading is at, it's been there for longer than the debounce
+    // delay, so take it as the actual current state
+    if ((millis() - _lastDebounceTime) > _debounce)
+    {
+        // If the button state has changed
+        if (reading != _buttonState)
+        {
+            _buttonState = reading;
+
+            // Trigger event only when transitioning into the pressed state
+            if (_buttonState == _pressedState)
+            {
+                pressedEvent = true;
+            }
+        }
+    }
+
+    // Save the reading for the next loop iteration
+    _lastButtonState = reading;
+
+    return pressedEvent;
 }
 
-void Buttons::_setPin(int pin)
+bool Buttons::isPressed()
 {
-	_pin = pin;
-	pinMode(_pin, INPUT);
-}
-
-/**
- * @brief Read the current status of the button
- */
-boolean Buttons::readValue()
-{
-	int reading = digitalRead(_pin);
-	if ((reading == HIGH && _previous == LOW) && (millis() - _lastDebounceTime > _debounce))
-	{ // Status switched from LOW to HIGH and the debouce time is expired
-		_lastDebounceTime = millis();
-		_previous = reading;
-		return true;
-	}
-	else if (reading == HIGH && _previous == HIGH)
-	{
-		_lastDebounceTime = millis();
-	}
-	_previous = reading;
-	return false;
-
-	int reading = digitalRead(_pin);
-
-	// check to see if you just pressed the button
-	// (i.e. the input went from LOW to HIGH),  and you've waited
-	// long enough since the last press to ignore any noise:
-
-	// If the switch changed, due to noise or pressing:
-	if (reading != _lastButtonState)
-	{
-		// reset the debouncing timer
-		_lastDebounceTime = millis();
-	}
-
-	if ((millis() - _lastDebounceTime) > _debounce)
-	{
-		// whatever the reading is at, it's been there for longer
-		// than the debounce delay, so take it as the actual current state:
-
-		// if the button state has changed:
-		if (reading != _buttonState)
-		{
-			_buttonState = reading;
-
-			// only toggle the LED if the new button state is HIGH
-			if (_buttonState == HIGH)
-			{
-				_lastButtonState = reading;
-				return true;
-			}
-		}
-	}
-
-	// save the reading.  Next time through the loop,
-	// it'll be the lastButtonState:
-	_lastButtonState = reading;
-	return false;
+    // Update the debounced state first so isPressed() works standalone too
+    readValue();
+    return (_buttonState == _pressedState);
 }

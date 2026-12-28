@@ -1,38 +1,48 @@
 /*
-        Buttons Test
+    Buttons Test
 
-        Simple example that shows how the Buttons library works
-        If you press the button before the bounce time is elapsed
-        the led won't change state
+    Simple example that shows how the Buttons library works.
+    If you press the button before the bounce time has elapsed,
+    the LED won't change state.
 
-        Created 20131112
-        By willygroup
-        Modified 20230228
-        By willygroup
-
+    Created 20131112
+    By willygroup
+    Modified 2026
+    By willygroup
 */
 
 #include <Buttons.h>
 
 #define LED 13
 #define BUTTON 2
-#define BOUNCE_TIME 500
+#define BOUNCE_TIME 50
 
-Buttons b1(BUTTON, BOUNCE_TIME);
+// Use internal pull-up resistor (button wired between pin 2 and GND)
+Buttons b1(BUTTON, BOUNCE_TIME, INPUT_PULLUP);
 
-int state = LOW;
+// Alternatively, use standard INPUT with an external pull-down resistor:
+// Buttons b1(BUTTON, BOUNCE_TIME, INPUT);
+
+int ledState = LOW;
 
 void setup()
 {
     pinMode(LED, OUTPUT);
-    digitalWrite(LED, state);
+    digitalWrite(LED, ledState);
+
+    // Initialize button hardware pin
+    b1.begin();
 }
+
 void loop()
 {
-    int reading = b1.readValue();
-    if (reading)
+    // Edge detection: toggles the LED once per press
+    if (b1.readValue())
     {
-        state = !state;
+        ledState = !ledState;
+        digitalWrite(LED, ledState);
     }
-    digitalWrite(LED, state);
+
+    // Alternatively, use level detection to keep the LED on while held down:
+    // digitalWrite(LED, b1.isPressed() ? HIGH : LOW);
 }

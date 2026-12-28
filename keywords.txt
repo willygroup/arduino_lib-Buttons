@@ -1,23 +1,24 @@
 #######################################
-# Syntax Coloring Map For Matrix
+# Syntax Coloring Map For Buttons
 #######################################
 
 #######################################
 # Datatypes (KEYWORD1)
 #######################################
 
-button KEYWORD1
-Buttons KEYWORD1
+Buttons	KEYWORD1
 
 #######################################
 # Methods and Functions (KEYWORD2)
 #######################################
 
-setPin 		KEYWORD2
+begin		KEYWORD2
 readValue	KEYWORD2
+isPressed	KEYWORD2
 setDebounce	KEYWORD2
 
 #######################################
 # Constants (LITERAL1)
 #######################################
 
+DEFAULT_BOUNCE_TIME	LITERAL1
