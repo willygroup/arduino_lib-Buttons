@@ -1,7 +1,6 @@
 # Buttons
 
-[![Arduino CI](
-https:// + github.com/willygroup/arduino_lib-Buttons/actions/workflows/ci.yml/badge.svg)](https://github.com/willygroup/arduino_lib-Buttons/actions)
+[![Arduino CI](https:// + github.com/willygroup/arduino_lib-Buttons/actions/workflows/ci.yml/badge.svg)](https://github.com/willygroup/arduino_lib-Buttons/actions)
 [![License: MIT](https://shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 A lightweight, non-blocking debounce library for Arduino pushbuttons. It filters out mechanical switch bounce using `millis()` without freezing your main loop, supporting both standard `INPUT` (external pull-down) and `INPUT_PULLUP` (internal pull-up) configurations.
